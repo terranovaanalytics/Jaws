@@ -143,6 +143,7 @@ reference episode: copy its patterns.
   full pass). Always compare the transcript's gaps against the audio length; if
   one is missing, transcribe that span in short chunks and patch
   `audio/transcript.json` by hand (assemble.py reuses the cache).
+  `tools/check_transcript.py <ep>` flags loud word-free gaps (also runs in assemble.py).
 - **Cue matching** tries the transcript first, then the script. Check the
   printed `@ time 'words'` lines; nudge with the third CUES value.
 - **Render time**: full HD is ~3–4 s/frame (CPU, no GPU), ~2–2.5 h per

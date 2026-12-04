@@ -97,6 +97,20 @@ def transcribe():
     return out
 
 
+def check_gaps(tr):
+    """Warn (don't stop) if Whisper silently skipped narration (tools/check_transcript.py)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from check_transcript import check
+        spans = check(AUDIO, tr)
+    except Exception as exc:                      # the check must never break a build
+        print(f"   (transcript gap check skipped: {exc})")
+        return
+    for s, e in spans:
+        print(f"!! transcript may be missing narration at {s:.1f}-{e:.1f} s: transcribe that span "
+              f"in short chunks and patch audio/transcript.json")
+
+
 # ---------------------------------------------------------------- 2. cue timing
 def find_cues(words):
     """Align the whole script to the transcript, then look up where each cue
@@ -330,6 +344,7 @@ def main():
 
     print("1. transcribing narration")
     tr = transcribe()
+    check_gaps(tr)
     print("2. matching shot cues")
     starts = find_cues(tr["words"])
     timing = compute_timing(starts, tr["duration"])
